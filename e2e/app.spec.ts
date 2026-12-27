@@ -87,7 +87,7 @@ test("public demo pages render without authentication", async ({ page }) => {
     ["/demo/events", "Events"],
     ["/demo/revenue", "Revenue"],
     ["/demo/settings", "Settings"],
-  ]) {
+  ] as const) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
     await expect(page.getByText("Acme Analytics (demo)", { exact: true })).toBeVisible();
@@ -98,7 +98,7 @@ test("public demo pages render without authentication", async ({ page }) => {
 test("signup, tracker installation, delayed payment attribution, and tenant access work end to end", async ({
   browser,
 }) => {
-  test.setTimeout(75_000);
+  test.setTimeout(180_000);
   const ownerEmail = `owner-${Date.now()}@example.test`;
   const { context: ownerContext, page: ownerPage } = await signUp(browser, ownerEmail);
 
@@ -213,6 +213,9 @@ test("signup, tracker installation, delayed payment attribution, and tenant acce
       }
     ).trail.track("e2e_signup", { plan: "pro", source: "playwright" });
   });
+  await expect
+    .poll(() => collectionStatuses.length, { timeout: 5_000, intervals: [100, 250, 500] })
+    .toBeGreaterThan(1);
   const eventsPage = await ownerContext.newPage();
   let customEventCount = 0;
   await expect
@@ -299,7 +302,7 @@ test("signup, tracker installation, delayed payment attribution, and tenant acce
   });
   expect(siteListResponse.status()).toBe(200);
   const siteListMessage = parseMcpMessage(await siteListResponse.text());
-  const siteList = JSON.parse(siteListMessage.result.content[0].text) as {
+  const siteList = JSON.parse(firstMcpText(siteListMessage)) as {
     sites: Array<{ id: string }>;
   };
   expect(siteList.sites.map((site) => site.id)).toContain(ownerSiteId);
@@ -315,7 +318,7 @@ test("signup, tracker installation, delayed payment attribution, and tenant acce
   });
   expect(overviewResponse.status()).toBe(200);
   const overviewMessage = parseMcpMessage(await overviewResponse.text());
-  const mcpOverview = JSON.parse(overviewMessage.result.content[0].text) as {
+  const mcpOverview = JSON.parse(firstMcpText(overviewMessage)) as {
     site_id: string;
     metrics: Record<string, unknown>;
   };
@@ -369,4 +372,10 @@ function parseMcpMessage(body: string): {
 } {
   const dataLine = body.split(/\r?\n/).find((line) => line.startsWith("data: "));
   return JSON.parse(dataLine ? dataLine.slice("data: ".length) : body);
+}
+
+function firstMcpText(message: ReturnType<typeof parseMcpMessage>): string {
+  const content = message.result.content[0];
+  if (!content) throw new Error("MCP response did not contain content.");
+  return content.text;
 }

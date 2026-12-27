@@ -15,10 +15,12 @@ const webDirectory = join(e2eWorkspaceDirectory, "apps/web");
 const trackerDirectory = join(root, "apps/tracker");
 const webPort = process.env.E2E_WEB_PORT ?? "3300";
 const trackerPort = process.env.E2E_TRACKER_PORT ?? "8878";
+const directoryLinkType = process.platform === "win32" ? "junction" : "dir";
 const databaseUrl =
   process.env.E2E_DATABASE_URL ?? "postgres://e2e:e2e@127.0.0.1:55432/revtrail_e2e";
 const webUrl = `http://localhost:${webPort}`;
 const trackerUrl = `http://localhost:${trackerPort}`;
+const stoppingProcesses = new WeakSet<ChildProcess>();
 
 function assertThrowawayDatabase(value: string): void {
   const url = new URL(value);
@@ -108,25 +110,30 @@ async function prepareE2eWorkspace(): Promise<void> {
         await symlink(
           await realpath(join(sourceEntry, packageName)),
           join(destinationEntry, packageName),
-          "dir",
+          directoryLinkType,
         );
       }
       continue;
     }
-    await symlink(await realpath(sourceEntry), destinationEntry, "dir");
+    await symlink(await realpath(sourceEntry), destinationEntry, directoryLinkType);
   }
-  await Promise.all([
-    symlink(join(root, "tsconfig.base.json"), join(e2eWorkspaceDirectory, "tsconfig.base.json")),
-  ]);
+  await cp(join(root, "tsconfig.base.json"), join(e2eWorkspaceDirectory, "tsconfig.base.json"));
   await prepareRuntimeModules();
 }
 
 async function prepareRuntimeModules(): Promise<void> {
   await rm(e2eRuntimeModulesDirectory, { recursive: true, force: true });
-  for (const [scope, name] of [
-    ["@next", "swc-linux-x64-gnu"],
-    ["@cloudflare", "workerd-linux-64"],
-  ]) {
+  const runtimePackages: ReadonlyArray<readonly [string, string]> =
+    process.platform === "win32"
+      ? [
+          ["@next", `swc-win32-${process.arch}-msvc`],
+          ["@cloudflare", "workerd-windows-64"],
+        ]
+      : [
+          ["@next", "swc-linux-x64-gnu"],
+          ["@cloudflare", "workerd-linux-64"],
+        ];
+  for (const [scope, name] of runtimePackages) {
     const cachePrefix = `${scope}+${name}@`;
     const cacheEntry = (await readdir(join(root, "node_modules/.bun"))).find((entry) =>
       entry.startsWith(cachePrefix),
@@ -136,7 +143,7 @@ async function prepareRuntimeModules(): Promise<void> {
     const scopeDirectory = join(e2eRuntimeModulesDirectory, scope);
     await mkdir(scopeDirectory, { recursive: true });
     const packagePath = join(root, "node_modules/.bun", cacheEntry, "node_modules", scope, name);
-    await symlink(await realpath(packagePath), join(scopeDirectory, name), "dir");
+    await symlink(await realpath(packagePath), join(scopeDirectory, name), directoryLinkType);
   }
 }
 
@@ -220,13 +227,30 @@ function startProcess(
   child.stderr?.pipe(logStream, { end: false });
   child.on("error", () => undefined);
   child.on("exit", (code) => {
-    if (code !== null && code !== 0)
+    if (code !== null && code !== 0 && !stoppingProcesses.has(child))
       process.stderr.write(`E2E ${name} process exited with code ${code}.\n`);
   });
   return child;
 }
 
 async function stopProcesses(children: ChildProcess[]): Promise<void> {
+  for (const child of children) stoppingProcesses.add(child);
+  if (process.platform === "win32") {
+    await Promise.all(
+      children.map(
+        (child) =>
+          new Promise<void>((resolvePromise) => {
+            if (!child.pid) return resolvePromise();
+            const killer = spawn("taskkill", ["/PID", String(child.pid), "/T", "/F"], {
+              stdio: "ignore",
+            });
+            killer.once("exit", () => resolvePromise());
+            killer.once("error", () => resolvePromise());
+          }),
+      ),
+    );
+    return;
+  }
   for (const child of children) {
     if (child.exitCode === null) child.kill("SIGTERM");
   }
@@ -304,15 +328,15 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
   } catch (error) {
     await stopProcesses(children);
     logStream.end();
-    await rm(e2eWorkspaceDirectory, { recursive: true, force: true });
-    await rm(e2eRuntimeModulesDirectory, { recursive: true, force: true });
+    await rm(e2eWorkspaceDirectory, { recursive: true, force: true, maxRetries: 10 });
+    await rm(e2eRuntimeModulesDirectory, { recursive: true, force: true, maxRetries: 10 });
     throw error;
   }
 
   return async () => {
     await stopProcesses(children);
     logStream.end();
-    await rm(e2eWorkspaceDirectory, { recursive: true, force: true });
-    await rm(e2eRuntimeModulesDirectory, { recursive: true, force: true });
+    await rm(e2eWorkspaceDirectory, { recursive: true, force: true, maxRetries: 10 });
+    await rm(e2eRuntimeModulesDirectory, { recursive: true, force: true, maxRetries: 10 });
   };
 }
