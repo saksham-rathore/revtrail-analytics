@@ -1,0 +1,442 @@
+.page {
+  display: grid;
+  gap: 18px;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* KPI cards: same shell as the Overview cards. */
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.kpiCard {
+  min-width: 0;
+  height: 135px;
+  padding: 0 4px 4px;
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--foreground);
+  transition:
+    background-color 180ms ease-out,
+    border-color 180ms ease-out,
+    transform 180ms ease-out;
+}
+
+.kpiCard:hover {
+  border-color: var(--surface-selected);
+  background: var(--surface-hover);
+}
+
+.kpiTopline {
+  height: 43px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+}
+
+.kpiLabel {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 450;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kpiInner {
+  height: 85px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 9px 13px;
+  border-radius: 13px;
+  background: var(--card-inner);
+}
+
+.kpiValue {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kpiText {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 24px;
+  text-overflow: ellipsis;
+}
+
+.kpiQuiet,
+.changeUp,
+.changeDown,
+.changeNew {
+  width: fit-content;
+  min-height: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.kpiQuiet {
+  color: var(--faint);
+}
+
+.changeUp {
+  color: var(--success);
+}
+
+.changeDown {
+  color: var(--danger);
+}
+
+.changeNew {
+  color: var(--info-ink);
+}
+
+.changeUp svg,
+.changeDown svg {
+  width: 11px;
+  height: 11px;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Layout */
+.eventsLayout {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.eventsLayout.withDetail {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+}
+
+.listBody {
+  padding-bottom: 4px;
+}
+
+.showMore {
+  display: block;
+  padding: 10px 12px 12px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.showMore:hover {
+  color: var(--foreground);
+}
+
+.closeDetail {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--muted-foreground);
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+}
+
+.closeDetail:hover {
+  background: var(--surface-hover);
+  color: var(--foreground);
+}
+
+.closeDetail svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+/* Detail panel */
+.detailBody {
+  display: grid;
+  gap: 4px;
+  padding: 14px 8px 8px;
+}
+
+.detailHeading,
+.propertiesHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 8px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.propertiesHeading {
+  padding-top: 14px;
+  border-top: 1px solid var(--card-border);
+  margin-top: 8px;
+}
+
+.propertiesHeading h3 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.detailChart {
+  height: 200px;
+}
+
+.chartTooltip {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  background: var(--surface-hover);
+  box-shadow: var(--shadow-popover);
+  color: var(--foreground);
+  font-size: 12px;
+}
+
+.chartTooltip span {
+  color: var(--muted-foreground);
+}
+
+.detailEmpty {
+  display: grid;
+  place-items: center;
+  min-height: 90px;
+  padding: 16px;
+  margin: 4px 8px;
+  border: 1px dashed var(--card-border);
+  border-radius: 10px;
+  color: var(--faint);
+  font-size: 12px;
+  text-align: center;
+}
+
+.properties {
+  display: grid;
+  gap: 4px;
+}
+
+.propertiesBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+}
+
+/* Empty state */
+.emptyState {
+  min-height: 340px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 11px;
+  padding: 40px 22px;
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--foreground);
+  text-align: center;
+}
+
+.emptyIcon {
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--bar-pages);
+  border-radius: 15px;
+  background: var(--info-soft);
+  color: var(--accent);
+}
+
+.emptyIcon svg {
+  width: 26px;
+  height: 26px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.emptyState h2 {
+  margin: 1px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.emptyState p {
+  max-width: 50ch;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.codeSnippet {
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 6px 6px 14px;
+  margin-top: 4px;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  background: var(--card-inner);
+}
+
+.codeSnippet code {
+  min-width: 0;
+  overflow-x: auto;
+  color: var(--foreground);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.copyButton {
+  min-height: 28px;
+  flex: 0 0 auto;
+  padding: 0 12px;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+
+.copyButton:hover {
+  background: var(--surface-hover);
+}
+
+.copyButton:focus-visible,
+.docsLink:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.docsLink {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.docsLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 1160px) {
+  .kpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .eventsLayout.withDetail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .page {
+    gap: 12px;
+  }
+
+  .kpiGrid {
+    gap: 8px;
+  }
+
+  .kpiCard {
+    height: 116px;
+  }
+
+  .kpiTopline {
+    height: 38px;
+  }
+
+  .kpiInner {
+    height: 74px;
+  }
+
+  .kpiValue {
+    font-size: 25px;
+  }
+
+  .kpiText {
+    font-size: 19px;
+  }
+
+  .detailChart {
+    height: 170px;
+  }
+
+  .propertiesBar {
+    flex-wrap: wrap;
+  }
+
+  .emptyState {
+    min-height: 0;
+    padding: 28px 16px;
+  }
+
+  .codeSnippet {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kpiCard,
+  .closeDetail,
+  .copyButton {
+    transition-duration: 0.01ms;
+  }
+}

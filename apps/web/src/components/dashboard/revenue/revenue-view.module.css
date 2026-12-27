@@ -1,0 +1,260 @@
+.page {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+
+.currencyNote {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.panelTitle {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.panelTitle > span {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* Chart */
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendBar {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--bar-pages);
+  box-shadow: inset 0 0 0 1px var(--chart-line);
+}
+
+.legendMarker {
+  width: 15px;
+  height: 15px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--marker-money);
+  border-radius: 50%;
+  background: var(--money-fill);
+  color: var(--money-glyph);
+  font-size: 8px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.chartRange {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.chart {
+  height: 280px;
+  padding: 0 0 8px;
+}
+
+.noChart,
+.noRows {
+  display: grid;
+  place-items: center;
+  min-height: 96px;
+  padding: 16px;
+  margin: 8px;
+  border: 1px dashed var(--surface-selected);
+  border-radius: 10px;
+  color: var(--faint);
+  font-size: 12px;
+  text-align: center;
+}
+
+.marker {
+  pointer-events: none;
+}
+
+.tooltip {
+  min-width: 190px;
+  display: grid;
+  gap: 8px;
+  padding: 11px 12px;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  background: var(--surface-hover);
+  box-shadow: var(--shadow-popover);
+  color: var(--foreground);
+  font-size: 12px;
+}
+
+.tooltipDate {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--card-border);
+  font-weight: 650;
+}
+
+.tooltipRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.tooltipRow > span {
+  color: var(--muted-foreground);
+}
+
+.tooltipRow strong {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Payments table */
+
+.payments {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 4px;
+  padding: 0 4px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.payments thead th {
+  padding: 10px 12px 4px;
+  color: var(--muted-foreground);
+  font-weight: 450;
+}
+
+.payments tbody tr > * {
+  transition: background-color 160ms ease-out;
+}
+
+.payments tbody tr:hover > * {
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+
+.payments tbody th,
+.payments tbody td {
+  height: 40px;
+  padding: 6px 12px;
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+
+.payments tbody tr > :first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+.payments tbody tr > :last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+.payments th:last-child,
+.payments td:last-child {
+  text-align: right;
+}
+
+.amount {
+  white-space: nowrap;
+}
+
+.amount > span:first-child {
+  color: var(--success);
+  font-weight: 630;
+}
+
+.amount[data-refund] > span:first-child {
+  color: var(--danger);
+}
+
+.sourceCell {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--foreground);
+}
+
+.truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.country {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.time {
+  white-space: nowrap;
+}
+
+@media (max-width: 1160px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .page,
+  .grid {
+    gap: 12px;
+  }
+
+  .chart {
+    height: 230px;
+  }
+
+  .hideSm {
+    display: none;
+  }
+
+  .payments tbody th,
+  .payments tbody td,
+  .payments thead th {
+    padding-inline: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .payments tbody tr > * {
+    transition-duration: 0.01ms;
+  }
+}

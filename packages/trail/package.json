@@ -1,0 +1,11 @@
+{
+  "name": "@revtrail/trail",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "bun build src/index.ts --minify --format=iife --target=browser --outfile=dist/trail.js",
+    "typecheck": "tsc --noEmit",
+    "size": "bun scripts/size.ts"
+  }
+}

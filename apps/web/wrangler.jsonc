@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "revtrail",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    }
+  },
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "revtrail"
+    }
+  ],
+  "vars": {
+    "AUTH_EMAIL_ENABLED": "false",
+    "BETTER_AUTH_URL": "https://revtrail.01piyush008.workers.dev",
+    "NEXT_PUBLIC_APP_URL": "https://revtrail.01piyush008.workers.dev",
+    "NEXT_PUBLIC_TRACKER_URL": "https://tracker.01piyush008.workers.dev"
+  }
+}
