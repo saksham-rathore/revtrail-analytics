@@ -16,7 +16,7 @@
     "dev:page": "bun --env-file=.env apps/tracker/dev/page-server.ts",
     "build": "bun run --filter web build && bun run --filter tracker build",
     "typecheck": "bun run --filter '*' typecheck",
-    "test": "vitest run",
+    "test": "bun run --filter revtrail build && vitest run",
     "test:e2e": "bun run --filter @revtrail/trail build && bunx playwright test",
     "lint": "biome check .",
     "format": "biome format --write ."

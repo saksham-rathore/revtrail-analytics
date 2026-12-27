@@ -8,13 +8,13 @@ Revtrail answers which links and campaigns bring paying customers. The main flow
 
 ## Decide these today
 
-| Decision | Default I'd choose | Change it if |
-|---|---|---|
-| What are we shipping? | Private pilot for 2–3 Dodo users, manually invited and supported. | You have a hard external deadline. Ship a demo or waitlist if the real tracking and payment gates are still red. |
-| Who is it for? | Small SaaS operators already using Dodo on one website. | Named pilot users already need a different provider. The server revenue API is an option for an engineering-led pilot. |
-| How do people install? | One script-tag walkthrough and one tested Dodo checkout example. | The pilot's stack can't carry the visitor ID that way. |
-| Do we take money? | Keep the pilot free. | The paid-launch gates pass and there's a named owner for billing and support. |
-| Do we have the accounts? | Confirm Cloudflare, a staging Postgres DB, Dodo test mode, and an email sender in the first 30 minutes. | If access is missing, identify the account owner and keep moving on local verification. |
+| Decision                 | Default I'd choose                                                                                      | Change it if                                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| What are we shipping?    | Private pilot for 2–3 Dodo users, manually invited and supported.                                       | You have a hard external deadline. Ship a demo or waitlist if the real tracking and payment gates are still red.       |
+| Who is it for?           | Small SaaS operators already using Dodo on one website.                                                 | Named pilot users already need a different provider. The server revenue API is an option for an engineering-led pilot. |
+| How do people install?   | One script-tag walkthrough and one tested Dodo checkout example.                                        | The pilot's stack can't carry the visitor ID that way.                                                                 |
+| Do we take money?        | Keep the pilot free.                                                                                    | The paid-launch gates pass and there's a named owner for billing and support.                                          |
+| Do we have the accounts? | Confirm Cloudflare, a staging Postgres DB, Dodo test mode, and an email sender in the first 30 minutes. | If access is missing, identify the account owner and keep moving on local verification.                                |
 
 ## What to do with one day
 

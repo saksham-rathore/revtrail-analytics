@@ -1,6 +1,5 @@
 # Revtrail launch spec
 
-
 - **Date:** 2026-12-09
 - **Status:** Core functionality first. The pilot and paid-launch sections are follow-on reference.
 - **Current target:** Verify install → tagged visit → Dodo purchase and refund → correct campaign and net revenue.
@@ -12,14 +11,14 @@ Revtrail is a working web analytics MVP with revenue attribution. The most usefu
 
 Use the remaining day on reliable attribution. The main flow should show the right campaign, preserve gross and net totals, deduplicate retries, and explicitly label sales without a matching visit. Run the same path on staging when the Dodo test merchant and endpoint are available. A small pilot is a follow-on decision. Billing, SDK publication, marketing, and MCP work can wait.
 
-| Item | Current call |
-|---|---|
-| Closest viable customer | A small SaaS team already using Dodo Payments, with a website it can modify and a checkout path it controls |
-| Core job | Trace a real purchase back to the campaign that acquired the customer |
-| Riskiest proven bug | An eligible visit arrives in Postgres after a payment and the sale stays unattributed |
-| First delivery | One site, one script, one test purchase, one partial refund, one Revenue dashboard |
-| Biggest external dependency | Access to the actual staging infrastructure and a Dodo test merchant |
-| Rough effort | 1–2 focused weeks to an invite-only beta, 4–6 weeks total to a paid public launch. One developer familiar with the repo, with provider access. Re-estimate after staging. |
+| Item                        | Current call                                                                                                                                                              |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Closest viable customer     | A small SaaS team already using Dodo Payments, with a website it can modify and a checkout path it controls                                                               |
+| Core job                    | Trace a real purchase back to the campaign that acquired the customer                                                                                                     |
+| Riskiest proven bug         | An eligible visit arrives in Postgres after a payment and the sale stays unattributed                                                                                     |
+| First delivery              | One site, one script, one test purchase, one partial refund, one Revenue dashboard                                                                                        |
+| Biggest external dependency | Access to the actual staging infrastructure and a Dodo test merchant                                                                                                      |
+| Rough effort                | 1–2 focused weeks to an invite-only beta, 4–6 weeks total to a paid public launch. One developer familiar with the repo, with provider access. Re-estimate after staging. |
 
 ## 2. Product scope
 
@@ -33,15 +32,15 @@ Use the remaining day on reliable attribution. The main flow should show the rig
 
 ### Scope by stage
 
-| Area | Today / pilot | Before paid launch |
-|---|---|---|
-| Tracking | One script-tag install, pageview, tagged campaign, first-event status | Repeatable onboarding and clear diagnosis for a missing script or blocked event |
-| Revenue | Native Dodo checkout metadata and verified test webhook, one currency per test, linked refund | Real provider contract verified, replay and reconciliation documented, ambiguous states observable |
-| Account | Signup, email verification, site ownership, manual onboarding | Reliable recovery and support flow, ownership and API key behavior verified |
-| Deploy | Staging web, tracker, and disposable test data, or a reproducible local handoff | Repeatable release, production alerts, backup/restore check, named on-call owner |
-| Billing | Free pilot with participation by invitation | Real checkout, renewals, failed payments, cancellations, upgrades/downgrades, and caps verified |
-| SDK/API | Script tag as the main path, server API for an assisted integration | Either publish and version the SDK or remove public install directions that rely on it |
-| Additional product scope | Existing dashboards and MCP available during the pilot as needed | Rank Stripe, exports, funnels, teams, and MCP work after feedback from actual users |
+| Area                     | Today / pilot                                                                                 | Before paid launch                                                                                 |
+| ------------------------ | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Tracking                 | One script-tag install, pageview, tagged campaign, first-event status                         | Repeatable onboarding and clear diagnosis for a missing script or blocked event                    |
+| Revenue                  | Native Dodo checkout metadata and verified test webhook, one currency per test, linked refund | Real provider contract verified, replay and reconciliation documented, ambiguous states observable |
+| Account                  | Signup, email verification, site ownership, manual onboarding                                 | Reliable recovery and support flow, ownership and API key behavior verified                        |
+| Deploy                   | Staging web, tracker, and disposable test data, or a reproducible local handoff               | Repeatable release, production alerts, backup/restore check, named on-call owner                   |
+| Billing                  | Free pilot with participation by invitation                                                   | Real checkout, renewals, failed payments, cancellations, upgrades/downgrades, and caps verified    |
+| SDK/API                  | Script tag as the main path, server API for an assisted integration                           | Either publish and version the SDK or remove public install directions that rely on it             |
+| Additional product scope | Existing dashboards and MCP available during the pilot as needed                              | Rank Stripe, exports, funnels, teams, and MCP work after feedback from actual users                |
 
 Code references: [Architecture](ARCHITECTURE.md), [Events](EVENTS.md), [Install guide](apps/web/src/app/docs/install/page.tsx), [Revenue guide](apps/web/src/app/docs/revenue/page.tsx), [SDK manifest](packages/revtrail/package.json).
 
@@ -62,25 +61,25 @@ The local attribution patch adds a pending visitor field, migration 0003, and re
 
 ### Unknowns that change the schedule
 
-| Unknown | Resolve with | Impact |
-|---|---|---|
-| Who owns Cloudflare, DNS, Postgres, a Dodo test merchant, and transactional email? | Confirm account and access at the start of the day. Assign an owner for each service. | Lack of access moves the end-of-day target to a verified local release candidate. |
-| Is any environment already receiving customer data? | Confirm actual deployed URLs, Worker names, and database ownership before any migration. | Sets the migration window, backup needs, and rollback procedure. |
-| Can a real pilot site carry the visitor ID to checkout? | Trace a real checkout with a named pilot or representative site. | May expose an integration gap that matters more than extra features. |
-| What proportion of real sales can be matched? | Compare Dodo payments with tracked visits in the pilot and classify misses. | Determines whether attribution is useful enough to charge for. |
-| Can auth email and checkout work outside the test harness? | Verify receipt through a staging mailbox and complete a Dodo test checkout. | Required for invitations. |
-| What is the actual throughput and lag? | Measure on staging and in the pilot using queue and database metrics. | Required for a credible public launch decision. |
+| Unknown                                                                            | Resolve with                                                                             | Impact                                                                            |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Who owns Cloudflare, DNS, Postgres, a Dodo test merchant, and transactional email? | Confirm account and access at the start of the day. Assign an owner for each service.    | Lack of access moves the end-of-day target to a verified local release candidate. |
+| Is any environment already receiving customer data?                                | Confirm actual deployed URLs, Worker names, and database ownership before any migration. | Sets the migration window, backup needs, and rollback procedure.                  |
+| Can a real pilot site carry the visitor ID to checkout?                            | Trace a real checkout with a named pilot or representative site.                         | May expose an integration gap that matters more than extra features.              |
+| What proportion of real sales can be matched?                                      | Compare Dodo payments with tracked visits in the pilot and classify misses.              | Determines whether attribution is useful enough to charge for.                    |
+| Can auth email and checkout work outside the test harness?                         | Verify receipt through a staging mailbox and complete a Dodo test checkout.              | Required for invitations.                                                         |
+| What is the actual throughput and lag?                                             | Measure on staging and in the pilot using queue and database metrics.                    | Required for a credible public launch decision.                                   |
 
 ## 4. Day-one plan and go/no-go
 
 Assume 6–8 focused working hours. Run provider setup alongside existing local checks where practical. Reorder tasks based on who has account access.
 
-| Window | Work | Checkpoint |
-|---|---|---|
-| 0:00–0:30 | Confirm pilot scope, existing environments, account owners, and staging URL. Choose one tester, campaign label, and currency. | A named owner and known environment for each external dependency, or a recorded blocker. |
-| 0:30–3:00 | Review and finish attribution fix and migration. Run targeted regression, typecheck, and full automated checks. | Early payment, late visit, linked refund, duplicate, later visit, and cross-site cases pass. |
-| 3:00–5:30 | Wire staging database and Workers, apply migration, verify email, install on a controlled site, and run the real Dodo test flow. | Dashboard shows the expected source and net revenue from a real test purchase and refund. |
-| 5:30–7:00 | Verify a second tenant cannot access the pilot site. Check logs, queues, and staging restart or rollback path. Capture evidence and the next decision. | A reproducible handoff or a named blocker with its next action. |
+| Window    | Work                                                                                                                                                   | Checkpoint                                                                                   |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| 0:00–0:30 | Confirm pilot scope, existing environments, account owners, and staging URL. Choose one tester, campaign label, and currency.                          | A named owner and known environment for each external dependency, or a recorded blocker.     |
+| 0:30–3:00 | Review and finish attribution fix and migration. Run targeted regression, typecheck, and full automated checks.                                        | Early payment, late visit, linked refund, duplicate, later visit, and cross-site cases pass. |
+| 3:00–5:30 | Wire staging database and Workers, apply migration, verify email, install on a controlled site, and run the real Dodo test flow.                       | Dashboard shows the expected source and net revenue from a real test purchase and refund.    |
+| 5:30–7:00 | Verify a second tenant cannot access the pilot site. Check logs, queues, and staging restart or rollback path. Capture evidence and the next decision. | A reproducible handoff or a named blocker with its next action.                              |
 
 ### If time or access runs out
 
@@ -104,18 +103,18 @@ Assume 6–8 focused working hours. Run provider setup alongside existing local 
 
 ### Acceptance matrix
 
-| Scenario | Expected result |
-|---|---|
-| Visit first, then valid payment | Source and landing page match the visit. One payment row appears. |
-| Payment first, then eligible visit | One unattributed payment becomes one attributed payment. Site-wide revenue stays constant. |
-| Payment first, then a later session only | The sale stays unattributed. |
-| Same visitor string exists on another site | That site has no effect on attribution or visibility. |
-| Refund while original is pending | Sale and refund move together. For a 12.99 USD sale and 2.00 USD refund, net is 10.99 USD. |
-| Duplicate webhook or collector retry | Payments, refunds, event counts, and net amounts are counted once. |
-| Missing visitor metadata | Gross and net totals are correct under unattributed revenue. The test run records the missing metadata as the reason. |
-| Provider sends timestamps out of receipt order | Link by provider occurrence time and eligible session, with the correct site scope. |
-| Multiple currencies | Show separate totals per currency. No silent summation across currencies. |
-| Parallel writes on real Postgres | Whichever committed path runs second can complete the attribution. Check for lock waits or queue retries under representative load. |
+| Scenario                                       | Expected result                                                                                                                     |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Visit first, then valid payment                | Source and landing page match the visit. One payment row appears.                                                                   |
+| Payment first, then eligible visit             | One unattributed payment becomes one attributed payment. Site-wide revenue stays constant.                                          |
+| Payment first, then a later session only       | The sale stays unattributed.                                                                                                        |
+| Same visitor string exists on another site     | That site has no effect on attribution or visibility.                                                                               |
+| Refund while original is pending               | Sale and refund move together. For a 12.99 USD sale and 2.00 USD refund, net is 10.99 USD.                                          |
+| Duplicate webhook or collector retry           | Payments, refunds, event counts, and net amounts are counted once.                                                                  |
+| Missing visitor metadata                       | Gross and net totals are correct under unattributed revenue. The test run records the missing metadata as the reason.               |
+| Provider sends timestamps out of receipt order | Link by provider occurrence time and eligible session, with the correct site scope.                                                 |
+| Multiple currencies                            | Show separate totals per currency. No silent summation across currencies.                                                           |
+| Parallel writes on real Postgres               | Whichever committed path runs second can complete the attribution. Check for lock waits or queue retries under representative load. |
 
 References: [Revenue writer](apps/web/src/lib/revenue/record.ts), [Tracker writer](apps/tracker/src/writer.ts), [Revenue queries](apps/web/src/lib/queries/revenue.ts), [Webhooks](apps/web/src/app/api/webhooks/dodo/%5BsiteId%5D/route.ts), [Browser tests](e2e/app.spec.ts).
 
@@ -123,14 +122,14 @@ References: [Revenue writer](apps/web/src/lib/revenue/record.ts), [Tracker write
 
 ### Inventory and preflight
 
-| Surface | Needed for staging | Evidence to capture |
-|---|---|---|
-| Web Worker | Application URL, auth URL and secret, database connection, app and tracker URLs, OAuth config and required service bindings | URL, release SHA, login page, email-receipt confirmation |
-| Tracker Worker | Real Hyperdrive binding, events queue, dead-letter queue, rate-limit bindings, built script asset | Tracker URL, health response, script version or SHA, queue write evidence |
-| Database | Staging-specific database with migrations and controlled demo fixtures if the build still needs them | Environment name, applied migration number, migration command output without secrets |
-| Dodo | Test mode, distinct site attribution signing secret and account-billing configuration where needed | Test event and payment IDs, delivery status, redacted webhook details |
-| Email and Redis | Deliverable email sender for verification and configured staging rate-limit backend where required | Mailbox receipt and sanitized error logs |
-| CI | Typecheck, automated tests, migrated isolated database, browser suite, packaging | Commit SHA and pass/fail links |
+| Surface         | Needed for staging                                                                                                          | Evidence to capture                                                                  |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Web Worker      | Application URL, auth URL and secret, database connection, app and tracker URLs, OAuth config and required service bindings | URL, release SHA, login page, email-receipt confirmation                             |
+| Tracker Worker  | Real Hyperdrive binding, events queue, dead-letter queue, rate-limit bindings, built script asset                           | Tracker URL, health response, script version or SHA, queue write evidence            |
+| Database        | Staging-specific database with migrations and controlled demo fixtures if the build still needs them                        | Environment name, applied migration number, migration command output without secrets |
+| Dodo            | Test mode, distinct site attribution signing secret and account-billing configuration where needed                          | Test event and payment IDs, delivery status, redacted webhook details                |
+| Email and Redis | Deliverable email sender for verification and configured staging rate-limit backend where required                          | Mailbox receipt and sanitized error logs                                             |
+| CI              | Typecheck, automated tests, migrated isolated database, browser suite, packaging                                            | Commit SHA and pass/fail links                                                       |
 
 Use [the env example](.env.example), [the setup guide](README.md), and the [web](apps/web/wrangler.jsonc) and [tracker](apps/tracker/wrangler.jsonc) manifests for exact variable and binding names. The current production-mode env validation can require Dodo billing, Redis, email sender, and OAuth configuration even when the pilot is free. Use test credentials where supported. Record any validation blocker instead of bypassing it.
 
@@ -166,44 +165,44 @@ Use [the env example](.env.example), [the setup guide](README.md), and the [web]
 
 ### Metrics to instrument or record
 
-| Measure | Definition | Use |
-|---|---|---|
-| First-event activation | Sites with a persisted pageview divided by sites installed, with time from setup to first event | Diagnose install friction and collection delays |
-| Payment completeness | Eligible provider test payment IDs received and present in storage, compared with Dodo test delivery records | Spot lost deliveries and duplicate processing |
-| Attribution coverage | Matched purchases divided by eligible purchases with visitor metadata, alongside the percentage with missing metadata | Separate checkout instrumentation gaps from reconciliation gaps |
-| Reconciliation latency | Time from an eligible late visit becoming available to the payment getting its attributed session | Verify the fix and identify queue or lock delays |
-| Refund correctness | Gross less refunds equals displayed net for the same site and currency | Detect financial discrepancies |
-| Queue health | Ingestion failures, retry count, dead-letter depth, and oldest unprocessed message | Identify delayed or missing events |
-| Support effort | Number of manual interventions and minutes spent per install | Decide where self-serve onboarding needs investment |
+| Measure                | Definition                                                                                                            | Use                                                             |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| First-event activation | Sites with a persisted pageview divided by sites installed, with time from setup to first event                       | Diagnose install friction and collection delays                 |
+| Payment completeness   | Eligible provider test payment IDs received and present in storage, compared with Dodo test delivery records          | Spot lost deliveries and duplicate processing                   |
+| Attribution coverage   | Matched purchases divided by eligible purchases with visitor metadata, alongside the percentage with missing metadata | Separate checkout instrumentation gaps from reconciliation gaps |
+| Reconciliation latency | Time from an eligible late visit becoming available to the payment getting its attributed session                     | Verify the fix and identify queue or lock delays                |
+| Refund correctness     | Gross less refunds equals displayed net for the same site and currency                                                | Detect financial discrepancies                                  |
+| Queue health           | Ingestion failures, retry count, dead-letter depth, and oldest unprocessed message                                    | Identify delayed or missing events                              |
+| Support effort         | Number of manual interventions and minutes spent per install                                                          | Decide where self-serve onboarding needs investment             |
 
 Start with one manually reviewed ledger on staging. Add automated alerts ahead of paid launch. For the pilot, have an owner investigate any dead-letter event, missing known test payment, or incorrect credential scope.
 
 ## 8. Paid public launch gates
 
-| Gate | Release evidence |
-|---|---|
-| A customer can self-serve | An independent tester signs up, verifies email, installs, and sees first event using the public guide. Test an install with incorrect configuration and verify it gives actionable feedback. |
-| Revenue is trustworthy | Reviewed real-world payment and refund samples reconcile with Dodo. Missing metadata and unattributed revenue are visible and understandable. Deduplication and retry handling hold under staging load. |
-| Revtrail's own billing works | Checkout, redirects, plan updates, renewals, failed payments, cancellation, and account state match. Verify monthly reset and limits across browser and server events. Confirm plan copy reflects behavior. |
+| Gate                                   | Release evidence                                                                                                                                                                                                    |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A customer can self-serve              | An independent tester signs up, verifies email, installs, and sees first event using the public guide. Test an install with incorrect configuration and verify it gives actionable feedback.                        |
+| Revenue is trustworthy                 | Reviewed real-world payment and refund samples reconcile with Dodo. Missing metadata and unattributed revenue are visible and understandable. Deduplication and retry handling hold under staging load.             |
+| Revtrail's own billing works           | Checkout, redirects, plan updates, renewals, failed payments, cancellation, and account state match. Verify monthly reset and limits across browser and server events. Confirm plan copy reflects behavior.         |
 | Privacy and account controls are clear | Document storage, retention, deletion, and recovery. Decide whether Dodo email should be stored as a visitor identifier, then align implementation and copy. Verify deletion and isolation across supported routes. |
-| Someone can operate the service | QA is reproducible in CI. A named owner sees ingestion and webhook failures, can replay safely, and has practiced migration, rollback, and restoring a backup in a safe environment. |
-| Public promise matches the product | Pricing and setup pages describe the supported payment path, limits, and data collected. SDK release or docs scope is resolved. A support channel and its owner are published. |
+| Someone can operate the service        | QA is reproducible in CI. A named owner sees ingestion and webhook failures, can replay safely, and has practiced migration, rollback, and restoring a backup in a safe environment.                                |
+| Public promise matches the product     | Pricing and setup pages describe the supported payment path, limits, and data collected. SDK release or docs scope is resolved. A support channel and its owner are published.                                      |
 
 The checked-in catalog currently defines Free at 1 site and 10,000 events/mo, Starter at USD 9 for 5 sites and 100,000 events/mo, and Growth at USD 19 for 10 sites and 1,000,000 events/mo. Validate what quota warnings and enforcement do before treating these as final customer-facing terms. [Plan catalog](apps/web/src/lib/plans.ts)
 
 ## 9. Decisions and ownership
 
-| Decision | Recommended default | Owner / timing |
-|---|---|---|
-| Is the one-day deadline for the work session or a public announcement? | Treat it as a work session. Use demo or waitlist for a fixed external date if staging is blocked. | Product owner, first 30 min |
-| Who gets access? | 2–3 named Dodo users with checkout control and one site each. | Product owner, before invitations |
-| What is the supported installation? | Script tag plus manually tested Dodo integration. | Engineering, today |
-| Which hosts and accounts are canonical? | Confirm registrar, staging URL, Worker names, DB, and merchant. | Infrastructure owner, first 30 min |
-| What counts as launch success? | Early attribution fix reviewed, staging smoke passed, and one observer can explain the result. | Product + engineering, end of day |
-| What historic attribution do we repair? | Recover only where the original visitor ID and timestamp can be proven. Record the rest as unattributed. | Product + engineering, after first sample |
-| Do we publish the SDK? | Decide after the first installs. Publish only if it removes actual setup friction and can be versioned and supported. | Engineering, before paid launch |
-| What about users on Stripe or other providers? | Offer the existing server API selectively. Rank native integration by concrete pilot demand. | Product, after pilot |
-| When do we charge? | When every paid-launch gate has evidence and the owner accepts the remaining risks. | Product owner, launch review |
+| Decision                                                               | Recommended default                                                                                                   | Owner / timing                            |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Is the one-day deadline for the work session or a public announcement? | Treat it as a work session. Use demo or waitlist for a fixed external date if staging is blocked.                     | Product owner, first 30 min               |
+| Who gets access?                                                       | 2–3 named Dodo users with checkout control and one site each.                                                         | Product owner, before invitations         |
+| What is the supported installation?                                    | Script tag plus manually tested Dodo integration.                                                                     | Engineering, today                        |
+| Which hosts and accounts are canonical?                                | Confirm registrar, staging URL, Worker names, DB, and merchant.                                                       | Infrastructure owner, first 30 min        |
+| What counts as launch success?                                         | Early attribution fix reviewed, staging smoke passed, and one observer can explain the result.                        | Product + engineering, end of day         |
+| What historic attribution do we repair?                                | Recover only where the original visitor ID and timestamp can be proven. Record the rest as unattributed.              | Product + engineering, after first sample |
+| Do we publish the SDK?                                                 | Decide after the first installs. Publish only if it removes actual setup friction and can be versioned and supported. | Engineering, before paid launch           |
+| What about users on Stripe or other providers?                         | Offer the existing server API selectively. Rank native integration by concrete pilot demand.                          | Product, after pilot                      |
+| When do we charge?                                                     | When every paid-launch gate has evidence and the owner accepts the remaining risks.                                   | Product owner, launch review              |
 
 ## 10. End-of-day handoff
 
