@@ -14,7 +14,9 @@
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "db:migrate:neon": "bun --env-file=../../.env scripts/neon-drizzle.ts migrate",
+    "db:studio:neon": "bun --env-file=../../.env scripts/neon-drizzle.ts studio"
   },
   "dependencies": {
     "drizzle-orm": "0.45.4",

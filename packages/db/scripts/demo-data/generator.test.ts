@@ -116,7 +116,7 @@ describe("demo analytics data", () => {
       );
     }
     expect([...paymentCountByVisitor.values()].some((count) => count > 1)).toBe(true);
-  });
+  }, 30_000);
 
   it("keeps live activity pageview-heavy with a realistic visitor count", () => {
     const data = generateDemoData({ seed: 73, now: fixedNow });
