@@ -100,6 +100,20 @@ describe("getEnv", () => {
     expect(getEnabledOAuthProviders()).toEqual([]);
   });
 
+  it("hides password reset in production without email delivery credentials", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("AUTH_EMAIL_ENABLED", "true");
+    vi.stubEnv("RESEND_API_KEY", "");
+    vi.stubEnv("EMAIL_FROM", "");
+
+    const { isAuthEmailEnabled } = await import("./env");
+
+    expect(isAuthEmailEnabled()).toBe(false);
+    vi.stubEnv("RESEND_API_KEY", "real-resend-key");
+    vi.stubEnv("EMAIL_FROM", "Revtrail <hello@revtrail.test>");
+    expect(isAuthEmailEnabled()).toBe(true);
+  });
+
   it("ignores legacy Resend placeholders when account email is disabled", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("NEXT_PHASE", "");

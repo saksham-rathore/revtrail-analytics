@@ -14,7 +14,7 @@ Run `bun run test`, `bun run typecheck`, and `bun run lint` for local checks. Ge
 
 `.env.example` lists the variables and local defaults. Production requires the values marked **Yes** below. GitHub and Google sign-in are optional. Each provider needs its own client ID and secret.
 
-Signup and sign-in do not require email verification. Set `AUTH_EMAIL_ENABLED=false` to disable password reset emails when Resend is unavailable. Restore it to `true` when email delivery is configured.
+Signup and sign-in do not require email verification. Password reset is available in production when `RESEND_API_KEY` and `EMAIL_FROM` are configured. Set `AUTH_EMAIL_ENABLED=false` to turn it off explicitly.
 
 ### Web app and auth
 

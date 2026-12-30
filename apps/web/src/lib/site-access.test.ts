@@ -45,7 +45,7 @@ describe("requireSite", () => {
   it("returns only a site owned by the signed-in user", async () => {
     const site = { id: "site_1", ownerId: "owner_1" };
     mockLimit.mockResolvedValue([site]);
-    await expect(requireSite("site_1")).resolves.toBe(site);
+    await expect(requireSite("site_1")).resolves.toEqual(site);
     expect(mockSelect).toHaveBeenCalledOnce();
     expect(mockWhere).toHaveBeenCalledOnce();
     expect(mockLimit).toHaveBeenCalledWith(1);

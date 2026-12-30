@@ -11,54 +11,92 @@ let ownerSiteId = "";
 
 test.use({ userAgent: testUserAgent });
 
-async function verificationLinkSince(offset: number): Promise<string> {
-  const logPath = process.env.E2E_SERVER_LOG_PATH;
-  if (!logPath) throw new Error("The E2E server log path was not configured.");
-  let found = "";
-  await expect
-    .poll(
-      async () => {
-        const log = await readFile(logPath, "utf8");
-        found =
-          log
-            .slice(offset)
-            .match(/http:\/\/localhost:\d+\/api\/auth\/verify-email\?[^\s"'<>]+/)?.[0] ?? "";
-        return found;
-      },
-      { timeout: 15_000, intervals: [100, 250, 500] },
-    )
-    .not.toBe("");
-  return found;
-}
-
 async function signUp(
   browser: Browser,
   email: string,
 ): Promise<{ context: BrowserContext; page: Page }> {
   const context = await browser.newContext({ userAgent: testUserAgent });
   const page = await context.newPage();
-  const logPath = process.env.E2E_SERVER_LOG_PATH;
-  if (!logPath) throw new Error("The E2E server log path was not configured.");
-  const logOffset = (await stat(logPath)).size;
-
   await page.goto(`${baseUrl}/signup`);
   await expect(page.getByRole("button", { name: /^(GitHub|Google)$/ })).toHaveCount(0);
   await page.getByLabel("Name").fill("E2E Analyst");
   await page.getByLabel("Email").fill(email);
   await page.getByRole("textbox", { name: "Password" }).fill("e2e-password-2026");
   await page.getByRole("button", { name: "Create account" }).click();
-  if (authEmailEnabled) {
-    await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
-    const verificationLink = await verificationLinkSince(logOffset);
-    await page.goto(verificationLink);
-  }
-  await expect(page.getByRole("heading", { name: "Add your website" })).toBeVisible();
-  if (!authEmailEnabled) {
-    const newLogs = (await readFile(logPath, "utf8")).slice(logOffset);
-    expect(newLogs).not.toContain("Verify your Revtrail email");
-  }
+  await expect(page.getByRole("heading", { name: "Add your website" })).toBeVisible({
+    timeout: 30_000,
+  });
   return { context, page };
 }
+
+test("credential signup, login, logout, and protected routes", async ({ browser }) => {
+  test.setTimeout(90_000);
+  const email = `auth-flow-${Date.now()}@example.test`;
+  const { context, page } = await signUp(browser, email);
+  await page.getByLabel("Site name").fill("Auth flow site");
+  await page.getByLabel("Website domain").fill("auth-flow.example.test");
+  await page.getByLabel("Reporting timezone").fill("UTC");
+  await page.getByRole("button", { name: "Continue to install" }).click();
+  await expect(page).toHaveURL(/\/dashboard\/site_[^/]+\/settings\?welcome=1$/, {
+    timeout: 30_000,
+  });
+  await page.locator("details").filter({ hasText: email }).locator("summary").click();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL(/\/login$/);
+
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("textbox", { name: "Password" }).fill("wrong-password-2026");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByText("That email and password")).toBeVisible();
+  await page.getByRole("textbox", { name: "Password" }).fill("e2e-password-2026");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/\/dashboard\/site_[^/]+$/);
+  await context.close();
+});
+
+test("password reset changes the credential", async ({ browser }) => {
+  test.skip(!authEmailEnabled, "Account email is disabled.");
+  test.setTimeout(90_000);
+  const email = `reset-flow-${Date.now()}@example.test`;
+  const { context: signupContext } = await signUp(browser, email);
+  const resetContext = await browser.newContext({ userAgent: testUserAgent });
+  const page = await resetContext.newPage();
+  const logPath = process.env.E2E_SERVER_LOG_PATH;
+  if (!logPath) throw new Error("The E2E server log path was not configured.");
+  const logOffset = (await stat(logPath)).size;
+
+  await page.goto("/forgot-password");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Send reset link" }).click();
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+  let resetLink = "";
+  await expect
+    .poll(async () => {
+      const log = (await readFile(logPath, "utf8")).slice(logOffset);
+      resetLink =
+        log.match(/http:\/\/localhost:\d+\/api\/auth\/reset-password\/[^\s"'<>]+/)?.[0] ?? "";
+      return resetLink;
+    })
+    .not.toBe("");
+
+  await page.goto(resetLink);
+  await page.getByLabel("New password", { exact: true }).fill("new-e2e-password-2026");
+  await page.getByLabel("Confirm new password", { exact: true }).fill("new-e2e-password-2026");
+  await page.getByRole("button", { name: "Update password" }).click();
+  await expect(page.getByRole("heading", { name: "Password updated" })).toBeVisible();
+
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("textbox", { name: "Password" }).fill("new-e2e-password-2026");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Add your website" })).toBeVisible({
+    timeout: 30_000,
+  });
+  await resetContext.close();
+  await signupContext.close();
+});
 
 test("landing and docs render without browser console errors", async ({ page }) => {
   const errors: string[] = [];

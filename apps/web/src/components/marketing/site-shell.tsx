@@ -44,7 +44,11 @@ export function SiteFooter() {
         <FooterColumn title="Company">
           <Link href="/privacy">Privacy</Link>
           <Link href="/docs/faq">FAQ</Link>
-          <a href="https://github.com/saksham-rathore/revtrail-analytics" target="_blank" rel="noreferrer">
+          <a
+            href="https://github.com/saksham-rathore/revtrail-analytics"
+            target="_blank"
+            rel="noreferrer"
+          >
             GitHub <ExternalIcon />
           </a>
         </FooterColumn>

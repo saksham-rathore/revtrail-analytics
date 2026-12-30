@@ -58,7 +58,9 @@ export function getEnabledOAuthProviders(): OAuthProvider[] {
 }
 
 export function isAuthEmailEnabled() {
-  return process.env.AUTH_EMAIL_ENABLED !== "false";
+  if (process.env.AUTH_EMAIL_ENABLED === "false") return false;
+  if (process.env.NODE_ENV !== "production") return true;
+  return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
 }
 
 export function getEnv() {
