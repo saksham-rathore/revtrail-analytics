@@ -16,15 +16,8 @@ import { OAuthButtons } from "@/components/oauth-buttons";
 import { authClient } from "@/lib/auth-client";
 import type { OAuthProvider } from "@/lib/env";
 
-export function SignupForm({
-  providers,
-  authEmailEnabled,
-}: {
-  providers: OAuthProvider[];
-  authEmailEnabled: boolean;
-}) {
+export function SignupForm({ providers }: { providers: OAuthProvider[] }) {
   const [error, setError] = useState<string | null>(null);
-  const [isComplete, setIsComplete] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -51,8 +44,6 @@ export function SignupForm({
         } else {
           setError("We couldn’t create your account. Check your details and try again.");
         }
-      } else if (authEmailEnabled) {
-        setIsComplete(true);
       } else {
         window.location.assign("/dashboard");
       }
@@ -61,19 +52,6 @@ export function SignupForm({
     } finally {
       setIsSubmitting(false);
     }
-  }
-
-  if (isComplete) {
-    return (
-      <AuthPage
-        icon="mail"
-        title="Check your email"
-        description="We sent you a verification link. Open it to verify your address and finish creating your account."
-        footer={<Link href="/login">Back to sign in</Link>}
-      >
-        <p className={styles.description}>Once verified, you can continue to your dashboard.</p>
-      </AuthPage>
-    );
   }
 
   return (

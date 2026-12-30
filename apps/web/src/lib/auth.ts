@@ -35,7 +35,7 @@ export const auth = betterAuth({
   socialProviders: getOAuthProviders(),
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: authEmailEnabled,
+    requireEmailVerification: false,
     minPasswordLength: 8,
     ...(authEmailEnabled && {
       sendResetPassword: async ({ user, url }) => {
@@ -50,22 +50,6 @@ export const auth = betterAuth({
       },
     }),
   },
-  ...(authEmailEnabled && {
-    emailVerification: {
-      sendOnSignUp: true,
-      autoSignInAfterVerification: true,
-      sendVerificationEmail: async ({ user, url }) => {
-        const name = escapeHtml(user.name);
-        const link = escapeHtml(url);
-        await sendEmail({
-          to: user.email,
-          subject: "Verify your Revtrail email",
-          html: `<p>Hi ${name},</p><p>Confirm your email address to finish setting up Revtrail.</p><p><a href="${link}">Verify email</a></p>`,
-          text: `Hi ${user.name},\n\nVerify your email address: ${url}`,
-        });
-      },
-    },
-  }),
   rateLimit: {
     enabled: true,
     window: 60,

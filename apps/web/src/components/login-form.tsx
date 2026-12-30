@@ -7,10 +7,7 @@ import {
   AuthField,
   Divider,
   FormError,
-  FormNotice,
   PasswordInput,
-  SecondaryButton,
-  Spinner,
   SubmitButton,
   TextInput,
 } from "@/components/auth/auth-fields";
@@ -27,10 +24,7 @@ export function LoginForm({
   authEmailEnabled: boolean;
 }) {
   const [error, setError] = useState<string | null>(null);
-  const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isResending, setIsResending] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -39,53 +33,26 @@ export function LoginForm({
     const password = String(formData.get("password") ?? "");
 
     setError(null);
-    setNotice(null);
-    setVerificationEmail(null);
     setIsSubmitting(true);
 
     try {
       const result = await authClient.signIn.email({ email, password, callbackURL: "/dashboard" });
       if (result.error) {
         const authError = result.error;
-        if (authError.code === "EMAIL_NOT_VERIFIED") {
-          setError("Verify your email address before signing in.");
-          setVerificationEmail(email);
-        } else if (authError.code === "INVALID_EMAIL_OR_PASSWORD") {
+        if (authError.code === "INVALID_EMAIL_OR_PASSWORD") {
           setError("That email and password don’t match. Try again.");
         } else if (authError.status === 429) {
           setError("Too many sign-in attempts. Wait a minute and try again.");
         } else {
           setError("We couldn’t sign you in. Check your details and try again.");
         }
+      } else {
+        window.location.assign("/dashboard");
       }
     } catch {
       setError("We couldn’t sign you in. Check your connection and try again.");
     } finally {
       setIsSubmitting(false);
-    }
-  }
-
-  async function resendVerification() {
-    if (!verificationEmail) return;
-
-    setIsResending(true);
-    setError(null);
-    setNotice(null);
-    try {
-      const result = await authClient.sendVerificationEmail({
-        email: verificationEmail,
-        callbackURL: "/dashboard",
-      });
-      if (result.error) {
-        setError("We couldn’t resend the verification email. Try again shortly.");
-      } else {
-        setVerificationEmail(null);
-        setNotice("Verification email sent. Check your inbox.");
-      }
-    } catch {
-      setError("We couldn’t resend the verification email. Try again shortly.");
-    } finally {
-      setIsResending(false);
     }
   }
 
@@ -141,19 +108,6 @@ export function LoginForm({
         </AuthField>
 
         {error && <FormError>{error}</FormError>}
-        {notice && <FormNotice>{notice}</FormNotice>}
-        {verificationEmail && (
-          <SecondaryButton onClick={resendVerification} disabled={isResending}>
-            {isResending ? (
-              <>
-                <Spinner />
-                Sending…
-              </>
-            ) : (
-              "Resend verification email"
-            )}
-          </SecondaryButton>
-        )}
 
         <SubmitButton pending={isSubmitting} pendingLabel="Signing in…">
           Sign in

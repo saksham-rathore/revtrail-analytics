@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   createSite,
   createSiteInputSchema,
+  findOwnedSite,
   SiteLimitError,
   updateSiteInputSchema,
 } from "@/lib/queries/sites";
@@ -18,6 +19,30 @@ describe("site input validation", () => {
         timezone: "Europe/Paris",
       }).success,
     ).toBe(true);
+  });
+
+  it("uses PostgreSQL's current name for the Calcutta timezone", async () => {
+    const { db, close } = await createPglite();
+    try {
+      await insertUser(db, "timezone_owner");
+      await insertSite(db, {
+        id: "timezone_site",
+        ownerId: "timezone_owner",
+        timezone: "Asia/Calcutta",
+      });
+      expect(
+        createSiteInputSchema.parse({
+          name: "Site",
+          domain: "example.com",
+          timezone: "Asia/Calcutta",
+        }).timezone,
+      ).toBe("Asia/Kolkata");
+      expect((await findOwnedSite(db, "timezone_site", "timezone_owner"))?.timezone).toBe(
+        "Asia/Kolkata",
+      );
+    } finally {
+      await close();
+    }
   });
 
   it("rejects blank names and invalid timezones", () => {

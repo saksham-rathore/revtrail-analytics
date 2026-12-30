@@ -14,6 +14,10 @@ const validTimezone = (timezone: string) => {
   }
 };
 
+function normalizeTimezone(timezone: string) {
+  return timezone === "Asia/Calcutta" ? "Asia/Kolkata" : timezone;
+}
+
 export const createSiteInputSchema = z.object({
   name: z
     .string()
@@ -26,7 +30,8 @@ export const createSiteInputSchema = z.object({
     .trim()
     .min(1)
     .max(100)
-    .refine(validTimezone, "Choose a valid IANA timezone."),
+    .refine(validTimezone, "Choose a valid IANA timezone.")
+    .transform(normalizeTimezone),
 });
 
 export const updateSiteInputSchema = z.object({
@@ -40,7 +45,8 @@ export const updateSiteInputSchema = z.object({
     .trim()
     .min(1)
     .max(100)
-    .refine(validTimezone, "Choose a valid IANA timezone."),
+    .refine(validTimezone, "Choose a valid IANA timezone.")
+    .transform(normalizeTimezone),
 });
 
 export class DuplicateSiteDomainError extends Error {}
@@ -50,7 +56,12 @@ type Database = Awaited<ReturnType<typeof import("@/lib/db").getDb>>;
 type NewSiteInput = z.infer<typeof createSiteInputSchema>;
 
 export async function listSites(db: Database, ownerId: string) {
-  return db.select().from(sites).where(eq(sites.ownerId, ownerId)).orderBy(desc(sites.createdAt));
+  const rows = await db
+    .select()
+    .from(sites)
+    .where(eq(sites.ownerId, ownerId))
+    .orderBy(desc(sites.createdAt));
+  return rows.map((site) => ({ ...site, timezone: normalizeTimezone(site.timezone) }));
 }
 
 export async function findOwnedSite(db: Database, siteId: string, ownerId: string) {
@@ -59,7 +70,7 @@ export async function findOwnedSite(db: Database, siteId: string, ownerId: strin
     .from(sites)
     .where(and(eq(sites.id, siteId), eq(sites.ownerId, ownerId)))
     .limit(1);
-  return site ?? null;
+  return site ? { ...site, timezone: normalizeTimezone(site.timezone) } : null;
 }
 
 export async function createSite(db: Database, ownerId: string, input: NewSiteInput) {
