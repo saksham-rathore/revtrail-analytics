@@ -23,7 +23,7 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "17d6565a902643f5ac0d9911158baf41"
+      "id": "1a0e2052635e42f7936cc41c559facf1"
       // Local development connection is supplied through
       // CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE.
     }
