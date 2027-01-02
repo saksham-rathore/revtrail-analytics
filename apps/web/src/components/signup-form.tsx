@@ -39,6 +39,10 @@ export function SignupForm({ providers }: { providers: OAuthProvider[] }) {
       if (result.error) {
         if (result.error.code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL") {
           setError("An account with that email already exists. Sign in instead.");
+        } else if (result.error.code === "INVALID_ORIGIN") {
+          setError(
+            "Sign-up is unavailable because this app’s authentication URL is misconfigured.",
+          );
         } else if (result.error.status === 429) {
           setError("Too many sign-up attempts. Wait a minute and try again.");
         } else {

@@ -41,6 +41,10 @@ export function LoginForm({
         const authError = result.error;
         if (authError.code === "INVALID_EMAIL_OR_PASSWORD") {
           setError("That email and password don’t match. Try again.");
+        } else if (authError.code === "INVALID_ORIGIN") {
+          setError(
+            "Sign-in is unavailable because this app’s authentication URL is misconfigured.",
+          );
         } else if (authError.status === 429) {
           setError("Too many sign-in attempts. Wait a minute and try again.");
         } else {

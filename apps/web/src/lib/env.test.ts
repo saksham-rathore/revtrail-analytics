@@ -1,6 +1,10 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 describe("getEnv", () => {
+  beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://auth.revtrail.test");
+  });
+
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.resetModules();
@@ -98,6 +102,37 @@ describe("getEnv", () => {
 
     expect(getEnv().BETTER_AUTH_URL).toBe("https://auth.revtrail.test");
     expect(getEnabledOAuthProviders()).toEqual([]);
+  });
+
+  it("rejects mismatched app and auth origins", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("NEXT_PHASE", "");
+    vi.stubEnv("DATABASE_URL", "postgres://dbuser:dbpass@localhost:5432/revtrail");
+    vi.stubEnv("BETTER_AUTH_SECRET", "a-real-development-secret-with-more-than-32-chars");
+    vi.stubEnv("BETTER_AUTH_URL", "https://auth.revtrail.test");
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "http://localhost:3000");
+
+    const { getEnv } = await import("./env");
+
+    expect(() => getEnv()).toThrow(
+      "BETTER_AUTH_URL and NEXT_PUBLIC_APP_URL must use the same origin.",
+    );
+  });
+
+  it("requires HTTPS for production authentication", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("NEXT_PHASE", "");
+    vi.stubEnv("DATABASE_URL", "postgres://dbuser:dbpass@localhost:5432/revtrail");
+    vi.stubEnv("BETTER_AUTH_SECRET", "a-real-production-secret-with-more-than-32-chars");
+    vi.stubEnv("BETTER_AUTH_URL", "http://auth.revtrail.test");
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", "http://auth.revtrail.test");
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://redis.revtrail.test");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "upstash-production-token");
+    vi.stubEnv("NEXT_PUBLIC_TRACKER_URL", "https://tracker.revtrail.test");
+
+    const { getEnv } = await import("./env");
+
+    expect(() => getEnv()).toThrow("BETTER_AUTH_URL must use HTTPS in production.");
   });
 
   it("hides password reset in production without email delivery credentials", async () => {

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import authStyles from "@/components/auth/auth.module.css";
+import { FormError } from "@/components/auth/auth-fields";
 import { signIn } from "@/lib/auth-client";
 import type { OAuthProvider } from "@/lib/env";
 
@@ -10,11 +11,22 @@ const providerIcons = { github: GitHubMark, google: GoogleMark };
 
 export function OAuthButtons({ providers }: { providers: OAuthProvider[] }) {
   const [pending, setPending] = useState<OAuthProvider | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   async function start(provider: OAuthProvider) {
     setPending(provider);
+    setError(null);
     try {
-      await signIn.social({ provider, callbackURL: "/dashboard" });
+      const result = await signIn.social({ provider, callbackURL: "/dashboard" });
+      if (result.error) {
+        setError(
+          result.error.code === "INVALID_ORIGIN"
+            ? "Social sign-in is unavailable because this app’s authentication URL is misconfigured."
+            : `Could not start ${providerLabels[provider]} sign-in. Try again.`,
+        );
+      }
+    } catch {
+      setError(`Could not start ${providerLabels[provider]} sign-in. Check your connection.`);
     } finally {
       // A successful call redirects away; this only matters if the provider call fails.
       setPending(null);
@@ -42,6 +54,7 @@ export function OAuthButtons({ providers }: { providers: OAuthProvider[] }) {
           </button>
         );
       })}
+      {error && <FormError>{error}</FormError>}
     </div>
   );
 }

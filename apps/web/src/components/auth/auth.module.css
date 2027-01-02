@@ -342,6 +342,9 @@
   height: 17px;
   flex: 0 0 auto;
 }
+.oauth .alert {
+  grid-column: 1 / -1;
+}
 
 /* Right: product panel */
 .visual {

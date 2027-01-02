@@ -53,6 +53,7 @@ function childEnvironment(overrides: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
     DATABASE_URL: databaseUrl,
     BETTER_AUTH_SECRET: "revtrail-e2e-only-secret-value-32-characters-long",
     BETTER_AUTH_URL: webUrl,
+    NEXT_PUBLIC_APP_URL: webUrl,
     AUTH_EMAIL_ENABLED: authEmailEnabled,
     ...(authEmailEnabled === "false" && {
       RESEND_API_KEY: "placeholder-resend-key",

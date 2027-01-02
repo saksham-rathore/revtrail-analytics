@@ -16,6 +16,8 @@ Run `bun run test`, `bun run typecheck`, and `bun run lint` for local checks. Ge
 
 Signup and sign-in do not require email verification. Password reset is available in production when `RESEND_API_KEY` and `EMAIL_FROM` are configured. Set `AUTH_EMAIL_ENABLED=false` to turn it off explicitly.
 
+Set `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` to the same public origin that users open in their browser. Use `http://localhost:3000` for both in local development and HTTPS for both in production. The web Worker's `apps/web/wrangler.jsonc` contains deployment defaults; update them when deploying to another hostname. Register `${BETTER_AUTH_URL}/api/auth/callback/github` and `${BETTER_AUTH_URL}/api/auth/callback/google` with the corresponding OAuth providers when those providers are enabled.
+
 ### Web app and auth
 
 | Variable                   | Purpose                                                                                | Required in production |
@@ -31,8 +33,8 @@ Signup and sign-in do not require email verification. Password reset is availabl
 | `UPSTASH_REDIS_REST_TOKEN` | Upstash REST token.                                                                    | Yes                    |
 | `NEXT_PUBLIC_APP_URL`      | Public app URL used in Dodo webhook and billing links.                                 | Yes                    |
 | `NEXT_PUBLIC_TRACKER_URL`  | Public tracker URL embedded in site install snippets.                                  | Yes                    |
-| `RESEND_API_KEY`           | Resend credential for account verification and authentication email.                   | Yes for email delivery |
-| `EMAIL_FROM`               | Verified sender address for authentication email.                                      | Yes                    |
+| `RESEND_API_KEY`           | Resend credential for password reset email.                                            | Yes for password reset |
+| `EMAIL_FROM`               | Verified sender address for password reset email.                                      | Yes for password reset |
 
 ### Dodo Payments
 

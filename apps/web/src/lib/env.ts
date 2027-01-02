@@ -104,6 +104,16 @@ export function getEnv() {
   });
 
   if (!isNextBuild) {
+    if (new URL(env.BETTER_AUTH_URL).origin !== new URL(env.NEXT_PUBLIC_APP_URL).origin) {
+      throw new Error("BETTER_AUTH_URL and NEXT_PUBLIC_APP_URL must use the same origin.");
+    }
+    if (
+      process.env.NODE_ENV === "production" &&
+      new URL(env.BETTER_AUTH_URL).protocol !== "https:"
+    ) {
+      throw new Error("BETTER_AUTH_URL must use HTTPS in production.");
+    }
+
     const configuredValues = [
       env.DATABASE_URL,
       env.BETTER_AUTH_URL,
